@@ -1,0 +1,2373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katariya Admin Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-black: #1A1A1A;
+      --primary-gold: #D4AF37;
+      --bg-dark: #0F1419;
+      --bg-card: #1A1F2E;
+      --text-light: #E8E9EB;
+      --text-gray: #A0A3A8;
+      --border-color: #2A3142;
+      --success-green: #10B981;
+      --error-red: #EF4444;
+      --warning-amber: #F59E0B;
+      --info-blue: #3B82F6;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+
+    #app {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 260px;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--border-color);
+      text-align: center;
+    }
+
+    .logo {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    .logo-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--primary-gold);
+    }
+
+    .sidebar-menu {
+      flex: 1;
+      padding: 16px 0;
+    }
+
+    .menu-item {
+      padding: 12px 20px;
+      cursor: pointer;
+      color: var(--text-gray);
+      border-left: 3px solid transparent;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .menu-item:hover {
+      background: rgba(212, 175, 55, 0.1);
+      color: var(--primary-gold);
+    }
+
+    .menu-item.active {
+      background: rgba(212, 175, 55, 0.15);
+      color: var(--primary-gold);
+      border-left-color: var(--primary-gold);
+    }
+
+    .menu-icon {
+      font-size: 18px;
+    }
+
+    .sidebar-footer {
+      padding: 20px;
+      border-top: 1px solid var(--border-color);
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-gray);
+    }
+
+    /* MAIN CONTENT */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* HEADER */
+    .header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-left h1 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .header-right {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .search-box {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      padding: 8px 12px;
+      border-radius: 6px;
+      color: var(--text-light);
+      width: 200px;
+      font-size: 12px;
+    }
+
+    .user-menu {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    /* CONTENT AREA */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* GRID & LAYOUT */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .grid-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px;
+      transition: all 0.3s;
+    }
+
+    .card:hover {
+      border-color: var(--primary-gold);
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.1);
+    }
+
+    .kpi-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-gray);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-light);
+    }
+
+    .kpi-change {
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .kpi-change.positive {
+      color: var(--success-green);
+    }
+
+    .kpi-change.negative {
+      color: var(--error-red);
+    }
+
+    /* TABLES */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      background: rgba(0, 0, 0, 0.2);
+      padding: 12px;
+      text-align: left;
+      color: var(--text-gray);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-light);
+    }
+
+    tr:hover {
+      background: rgba(212, 175, 55, 0.05);
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .status-pending {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--warning-amber);
+    }
+
+    .status-confirmed {
+      background: rgba(59, 130, 246, 0.2);
+      color: var(--info-blue);
+    }
+
+    .status-shipped {
+      background: rgba(168, 85, 247, 0.2);
+      color: #A855F7;
+    }
+
+    .status-delivered {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success-green);
+    }
+
+    .status-cancelled {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--error-red);
+    }
+
+    /* BUTTONS */
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--primary-gold);
+      color: var(--bg-dark);
+    }
+
+    .btn-primary:hover {
+      background: #c49d28;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      color: var(--text-light);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary-gold);
+      color: var(--primary-gold);
+    }
+
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .btn-danger {
+      background: var(--error-red);
+      color: white;
+    }
+
+    .btn-success {
+      background: var(--success-green);
+      color: white;
+    }
+
+    /* FORMS */
+    input, select, textarea {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      color: var(--text-light);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary-gold);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-gray);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* CHARTS */
+    .chart-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px;
+      height: 300px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 12px;
+    }
+
+    .chart-bar {
+      flex: 1;
+      background: var(--primary-gold);
+      border-radius: 4px 4px 0 0;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .chart-bar:hover {
+      opacity: 0.8;
+    }
+
+    .chart-label {
+      font-size: 11px;
+      color: var(--text-gray);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* UTILITY */
+    .flex {
+      display: flex;
+    }
+
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .flex-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mb-16 { margin-bottom: 16px; }
+    .mb-24 { margin-bottom: 24px; }
+    .gap-8 { gap: 8px; }
+    .gap-12 { gap: 12px; }
+    .gap-16 { gap: 16px; }
+
+    .text-gray { color: var(--text-gray); }
+    .text-gold { color: var(--primary-gold); }
+    .text-success { color: var(--success-green); }
+    .text-error { color: var(--error-red); }
+
+    .text-12 { font-size: 12px; }
+    .text-14 { font-size: 14px; }
+    .text-16 { font-size: 16px; }
+
+    .font-600 { font-weight: 600; }
+    .font-700 { font-weight: 700; }
+
+    .rounded { border-radius: 8px; }
+
+    /* MODAL */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 24px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-gray);
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) {
+      .sidebar {
+        width: 200px;
+      }
+
+      .grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      #app {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        height: auto;
+        flex-direction: row;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .sidebar-menu {
+        flex: 1;
+        display: flex;
+        gap: 0;
+      }
+
+      .menu-item {
+        flex: 1;
+        border-left: none;
+        border-bottom: 3px solid transparent;
+        padding: 8px 12px;
+        justify-content: center;
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .menu-item.active {
+        border-bottom-color: var(--primary-gold);
+      }
+
+      .grid-4, .grid-3, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .content {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">💎</div>
+        <div class="logo-text">KATARIYA ADMIN</div>
+      </div>
+
+      <div class="sidebar-menu">
+        <div class="menu-item active" onclick="app.navigateTo('dashboard')" data-screen="dashboard">
+          <span class="menu-icon">📊</span>
+          <span>Dashboard</span>
+        </div>
+        <div class="menu-item" onclick="app.navigateTo('orders')" data-screen="orders">
+          <span class="menu-icon">📦</span>
+          <span>Orders</span>
+        </div>
+        <div class="menu-item" onclick="app.navigateTo('inventory')" data-screen="inventory">
+          <span class="menu-icon">📋</span>
+          <span>Inventory</span>
+        </div>
+        <div class="menu-item" onclick="app.navigateTo('products')" data-screen="products">
+          <span class="menu-icon">💍</span>
+          <span>Products</span>
+        </div>
+        <div class="menu-item" onclick="app.navigateTo('analytics')" data-screen="analytics">
+          <span class="menu-icon">📈</span>
+          <span>Analytics</span>
+        </div>
+        <div class="menu-item" onclick="app.navigateTo('promotions')" data-screen="promotions">
+          <span class="menu-icon">🎟️</span>
+          <span>Promotions</span>
+        </div>
+        <div class="menu-item" onclick="app.loadCouponAnalytics(); app.navigateTo('coupon-analytics')" data-screen="coupon-analytics">
+          <span class="menu-icon">📊</span>
+          <span>Coupon Analytics</span>
+        </div>
+        <div class="menu-item" onclick="app.navigateTo('users')" data-screen="users">
+          <span class="menu-icon">👥</span>
+          <span>Users</span>
+        </div>
+        <div class="menu-item" onclick="app.navigateTo('settings')" data-screen="settings">
+          <span class="menu-icon">⚙️</span>
+          <span>Settings</span>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div>Admin v1.0</div>
+        <div style="margin-top: 8px;">🚪 Logout</div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+      <!-- HEADER -->
+      <div class="header">
+        <div class="header-left">
+          <h1 id="screenTitle">Dashboard</h1>
+        </div>
+        <div class="header-right">
+          <input type="text" class="search-box" placeholder="🔍 Search orders, products...">
+          <div class="user-menu">
+            <div class="user-avatar">A</div>
+            <div>
+              <div style="font-size: 12px; font-weight: 600;">Admin</div>
+              <div style="font-size: 11px; color: var(--text-gray);">admin@katariya.com</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTENT -->
+      <div class="content">
+
+        <!-- SCREEN: DASHBOARD -->
+        <div class="screen active" data-screen="dashboard">
+          <div class="flex-between mb-24">
+            <div>
+              <h2 style="font-size: 24px; margin-bottom: 4px;">Welcome back, Admin! 👋</h2>
+              <p class="text-gray text-12">Real-time business metrics and insights</p>
+            </div>
+            <div>
+              <select style="width: 150px;">
+                <option>Last 7 days</option>
+                <option>Last 30 days</option>
+                <option>Last 90 days</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- KPIs -->
+          <div class="grid grid-4">
+            <div class="card kpi-card">
+              <div class="kpi-label">Total Revenue</div>
+              <div class="kpi-value">₹2,45,890</div>
+              <div class="kpi-change positive">↑ 12% from last period</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Total Orders</div>
+              <div class="kpi-value">1,234</div>
+              <div class="kpi-change positive">↑ 8% from last period</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Avg Order Value</div>
+              <div class="kpi-value">₹1,999</div>
+              <div class="kpi-change positive">↑ 3% from last period</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Active Users</div>
+              <div class="kpi-value">8,567</div>
+              <div class="kpi-change positive">↑ 15% from last period</div>
+            </div>
+          </div>
+
+          <!-- CHARTS & TABLES -->
+          <div class="grid grid-2">
+            <div class="card">
+              <h3 style="margin-bottom: 16px;">Revenue Trend (₹)</h3>
+              <div class="chart-container">
+                <div class="chart-bar" style="height: 40%;"></div>
+                <div class="chart-bar" style="height: 55%;"></div>
+                <div class="chart-bar" style="height: 45%;"></div>
+                <div class="chart-bar" style="height: 70%;"></div>
+                <div class="chart-bar" style="height: 65%;"></div>
+                <div class="chart-bar" style="height: 80%;"></div>
+                <div class="chart-bar" style="height: 75%;"></div>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 12px;">
+                <div class="chart-label">Mon</div>
+                <div class="chart-label">Tue</div>
+                <div class="chart-label">Wed</div>
+                <div class="chart-label">Thu</div>
+                <div class="chart-label">Fri</div>
+                <div class="chart-label">Sat</div>
+                <div class="chart-label">Sun</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="margin-bottom: 16px;">Top Products</h3>
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div class="flex-between">
+                  <span>Premium AD Necklace Set</span>
+                  <span class="text-gold font-700">234 sold</span>
+                </div>
+                <div style="width: 100%; height: 6px; background: var(--bg-dark); border-radius: 3px; overflow: hidden;">
+                  <div style="width: 95%; height: 100%; background: var(--primary-gold);"></div>
+                </div>
+
+                <div class="flex-between" style="margin-top: 8px;">
+                  <span>Gold Plated Bangles Set</span>
+                  <span class="text-gold font-700">189 sold</span>
+                </div>
+                <div style="width: 100%; height: 6px; background: var(--bg-dark); border-radius: 3px; overflow: hidden;">
+                  <div style="width: 78%; height: 100%; background: var(--primary-gold);"></div>
+                </div>
+
+                <div class="flex-between" style="margin-top: 8px;">
+                  <span>Royal Jhumka Earrings</span>
+                  <span class="text-gold font-700">156 sold</span>
+                </div>
+                <div style="width: 100%; height: 6px; background: var(--bg-dark); border-radius: 3px; overflow: hidden;">
+                  <div style="width: 64%; height: 100%; background: var(--primary-gold);"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RECENT ORDERS -->
+          <div class="card mb-24">
+            <div class="flex-between mb-16">
+              <h3>Recent Orders</h3>
+              <a style="color: var(--primary-gold); cursor: pointer; font-size: 13px;">View All →</a>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>#KAT123456</td>
+                  <td>Neha Sharma</td>
+                  <td>₹1,588</td>
+                  <td><span class="status-badge status-confirmed">CONFIRMED</span></td>
+                  <td>28 Jun 2026, 10:30 AM</td>
+                  <td><button class="btn btn-secondary btn-small" onclick="app.navigateTo('orders')">View</button></td>
+                </tr>
+                <tr>
+                  <td>#KAT123455</td>
+                  <td>Priya Singh</td>
+                  <td>₹899</td>
+                  <td><span class="status-badge status-shipped">SHIPPED</span></td>
+                  <td>27 Jun 2026, 3:45 PM</td>
+                  <td><button class="btn btn-secondary btn-small" onclick="app.navigateTo('orders')">View</button></td>
+                </tr>
+                <tr>
+                  <td>#KAT123454</td>
+                  <td>Anjali Patel</td>
+                  <td>₹2,299</td>
+                  <td><span class="status-badge status-delivered">DELIVERED</span></td>
+                  <td>26 Jun 2026, 2:15 PM</td>
+                  <td><button class="btn btn-secondary btn-small" onclick="app.navigateTo('orders')">View</button></td>
+                </tr>
+                <tr>
+                  <td>#KAT123453</td>
+                  <td>Megha Kapoor</td>
+                  <td>₹1,199</td>
+                  <td><span class="status-badge status-pending">PENDING</span></td>
+                  <td>25 Jun 2026, 11:20 AM</td>
+                  <td><button class="btn btn-secondary btn-small" onclick="app.navigateTo('orders')">View</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SCREEN: ORDERS -->
+        <div class="screen" data-screen="orders">
+          <div class="flex-between mb-24">
+            <div>
+              <h2 style="font-size: 24px;">Order Management</h2>
+              <p class="text-gray text-12"><span id="orderCount">25</span> orders | <span id="orderValue">₹0</span> total value</p>
+            </div>
+            <div class="flex gap-12" style="flex-wrap:wrap;">
+              <input type="text" id="orderSearch" placeholder="Search Order ID..." style="width: 150px;" onchange="app.filterOrders()">
+              <select id="orderStatus" style="width: 130px;" onchange="app.filterOrders()">
+                <option value="">All Status</option>
+                <option value="PENDING">Pending</option>
+                <option value="CONFIRMED">Confirmed</option>
+                <option value="PROCESSING">Processing</option>
+                <option value="SHIPPED">Shipped</option>
+                <option value="DELIVERED">Delivered</option>
+                <option value="CANCELLED">Cancelled</option>
+                <option value="REFUNDED">Refunded</option>
+              </select>
+              <select id="orderPayment" style="width: 130px;" onchange="app.filterOrders()">
+                <option value="">All Payment</option>
+                <option value="UPI">UPI</option>
+                <option value="Card">Card</option>
+                <option value="COD">COD</option>
+              </select>
+              <button class="btn btn-primary btn-small" onclick="app.exportOrders()">📥 Export</button>
+            </div>
+          </div>
+
+          <!-- Bulk Actions -->
+          <div id="bulkActions" style="display:none; background:#e3f2fd; padding:12px; border-radius:6px; margin-bottom:16px;">
+            <span id="selectedCount">0</span> selected
+            <button class="btn btn-secondary btn-small" style="margin-left:12px;" onclick="app.bulkChangeStatus()">Change Status</button>
+            <button class="btn btn-secondary btn-small" onclick="app.bulkSendNotification()">Send Notification</button>
+            <button class="btn btn-secondary btn-small" onclick="app.clearSelection()">Clear</button>
+          </div>
+
+          <div class="card">
+            <table style="width:100%; border-collapse:collapse;">
+              <thead>
+                <tr>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);"><input type="checkbox" id="selectAll" onchange="app.toggleSelectAll()"></th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Order ID</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Customer</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Items</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Amount</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Payment</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Status</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Date</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Action</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody">
+                <!-- Populated by loadOrders() -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SCREEN: INVENTORY -->
+        <div class="screen" data-screen="inventory">
+          <div class="flex-between mb-24">
+            <div>
+              <h2 style="font-size: 24px;">Inventory Management</h2>
+              <p class="text-gray text-12">Sync with RetailBoom POS • <span id="lastSync">Last sync: 28 Jun 2026, 10:30 AM</span></p>
+            </div>
+            <div class="flex gap-12" style="flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="app.syncInventory()">🔄 Sync Now</button>
+              <input type="text" id="inventorySearch" placeholder="Search SKU/Product..." style="width: 150px;" onchange="app.filterInventory()">
+              <select id="inventoryStatus" style="width: 120px;" onchange="app.filterInventory()">
+                <option value="">All Status</option>
+                <option value="in-stock">In Stock</option>
+                <option value="low-stock">Low Stock</option>
+                <option value="out-of-stock">Out of Stock</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-4 mb-24">
+            <div class="card kpi-card">
+              <div class="kpi-label">Total SKUs</div>
+              <div class="kpi-value">3</div>
+              <div class="text-gray text-12">Active products</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">In Stock</div>
+              <div class="kpi-value" style="color:var(--success-green);">2</div>
+              <div class="text-gray text-12">Units available</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Low Stock</div>
+              <div class="kpi-value" style="color:var(--warning-amber);" id="lowStockCount">1</div>
+              <div class="text-gray text-12">Needs reorder</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Out of Stock</div>
+              <div class="kpi-value" style="color:var(--error-red);" id="outOfStockCount">0</div>
+              <div class="text-gray text-12">Unavailable</div>
+            </div>
+          </div>
+
+          <!-- Stock Levels Table -->
+          <div class="card mb-24">
+            <h3 style="margin-bottom:16px;">Stock Levels</h3>
+            <table style="width:100%; border-collapse:collapse; font-size:13px;">
+              <thead>
+                <tr>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">SKU</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Product</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Current</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Reorder Level</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Daily Sales Avg</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Status</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Action</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTableBody">
+                <!-- Populated by loadInventory() -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Reorder History -->
+          <div class="card">
+            <h3 style="margin-bottom:16px;">Recent Reorders</h3>
+            <table style="width:100%; border-collapse:collapse; font-size:12px;">
+              <thead>
+                <tr>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Product</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Qty Ordered</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Supplier</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Lead Time</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Expected</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="padding:12px;">Premium AD Necklace Set</td>
+                  <td style="padding:12px; font-weight:600;">100</td>
+                  <td style="padding:12px;">J&K Jewels</td>
+                  <td style="padding:12px;">7 days</td>
+                  <td style="padding:12px;">30 Jun 2026</td>
+                  <td style="padding:12px;"><span class="status-badge" style="background:#e8f5e9; color:#2e7d32;">IN TRANSIT</span></td>
+                </tr>
+                <tr>
+                  <td style="padding:12px;">Royal Jhumka Earrings</td>
+                  <td style="padding:12px; font-weight:600;">50</td>
+                  <td style="padding:12px;">Luxury Imports</td>
+                  <td style="padding:12px;">5 days</td>
+                  <td style="padding:12px;">28 Jun 2026</td>
+                  <td style="padding:12px;"><span class="status-badge" style="background:#fff3e0; color:#e65100;">PENDING</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SCREEN: PRODUCTS -->
+        <div class="screen" data-screen="products">
+          <div class="flex-between mb-24">
+            <div>
+              <h2 style="font-size: 24px;">Product Catalog</h2>
+              <p class="text-gray text-12"><span id="productCount">3</span> products | Total Value: <span id="productInventoryValue">₹0</span></p>
+            </div>
+            <div class="flex gap-12" style="flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="app.openProductModal()">+ Add Product</button>
+              <input type="text" id="productSearch" placeholder="Search by name/SKU..." style="width: 150px;" onchange="app.filterProducts()">
+              <select id="productCategory" style="width: 120px;" onchange="app.filterProducts()">
+                <option value="">All Categories</option>
+                <option value="Necklace Sets">Necklace Sets</option>
+                <option value="Earrings">Earrings</option>
+                <option value="Bangles">Bangles</option>
+                <option value="Rings">Rings</option>
+                <option value="Cosmetics">Cosmetics</option>
+              </select>
+              <select id="productStatus" style="width: 110px;" onchange="app.filterProducts()">
+                <option value="">All Status</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+                <option value="out-of-stock">Out of Stock</option>
+              </select>
+              <button class="btn btn-primary btn-small" onclick="app.exportProducts()">📥 Export</button>
+            </div>
+          </div>
+
+          <!-- Bulk Actions -->
+          <div id="productBulkActions" style="display:none; background:#e3f2fd; padding:12px; border-radius:6px; margin-bottom:16px;">
+            <span id="selectedProducts">0</span> selected
+            <button class="btn btn-secondary btn-small" style="margin-left:12px;" onclick="app.bulkUpdatePrice()">Update Price</button>
+            <button class="btn btn-secondary btn-small" onclick="app.bulkUpdateStatus()">Change Status</button>
+            <button class="btn btn-secondary btn-small" onclick="app.clearProductSelection()">Clear</button>
+          </div>
+
+          <div class="card">
+            <table style="width:100%; border-collapse:collapse;">
+              <thead>
+                <tr>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);"><input type="checkbox" id="selectAllProducts" onchange="app.toggleSelectAllProducts()"></th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">SKU</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Product</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Category</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Price</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">MRP</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Stock</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Status</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Action</th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody">
+                <!-- Populated by loadProducts() -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SCREEN: PRODUCT DETAIL & EDIT -->
+        <div class="screen" data-screen="product-detail">
+          <div class="flex-between mb-24">
+            <h2 style="font-size: 24px;">Product Details</h2>
+            <button class="btn btn-secondary btn-small" onclick="app.navigateTo('products')">← Back to Products</button>
+          </div>
+
+          <div class="grid grid-2 mb-24">
+            <div class="card">
+              <div style="display:flex; gap:15px; margin-bottom:20px;">
+                <img id="productDetailImage" src="" alt="Product" style="width:100px; height:100px; object-fit:cover; border-radius:8px;">
+                <div>
+                  <div style="font-weight:600; margin-bottom:8px; font-size:16px;" id="productDetailName"></div>
+                  <div style="font-size:12px; color:var(--text-gray);">SKU: <span id="productDetailSku"></span></div>
+                  <div style="font-size:12px; color:var(--text-gray);">Category: <span id="productDetailCategory"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-24">
+            <h3 style="margin-bottom:16px;">Edit Product Information</h3>
+            <div class="grid grid-2" style="gap:16px;">
+              <div class="form-group">
+                <label>Price (₹)</label>
+                <input type="number" id="editPrice" placeholder="1000" style="width:100%; padding:8px; border:1px solid var(--border-color); background:var(--bg-dark); color:var(--text-light); border-radius:4px;">
+              </div>
+
+              <div class="form-group">
+                <label>Stock Quantity</label>
+                <input type="number" id="editStock" placeholder="50" style="width:100%; padding:8px; border:1px solid var(--border-color); background:var(--bg-dark); color:var(--text-light); border-radius:4px;">
+              </div>
+
+              <div class="form-group">
+                <label>Status</label>
+                <select id="editStatus" style="width:100%; padding:8px; border:1px solid var(--border-color); background:var(--bg-dark); color:var(--text-light); border-radius:4px;">
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                  <option value="out-of-stock">Out of Stock</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Discount %</label>
+                <input type="number" id="editDiscount" min="0" max="100" placeholder="10" style="width:100%; padding:8px; border:1px solid var(--border-color); background:var(--bg-dark); color:var(--text-light); border-radius:4px;">
+              </div>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:20px;">
+              <button class="btn btn-primary" style="flex:1;" onclick="app.saveProductChanges()">Save Changes</button>
+              <button class="btn btn-secondary" style="flex:1;" onclick="app.navigateTo('products')">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN: ANALYTICS -->
+        <div class="screen" data-screen="analytics">
+          <div class="flex-between mb-24">
+            <div>
+              <h2 style="font-size: 24px; margin-bottom: 4px;">Analytics & Reports</h2>
+              <p class="text-gray text-12">Business performance metrics and insights</p>
+            </div>
+            <div class="flex gap-12" style="flex-wrap:wrap;">
+              <select id="analyticsRange" style="width: 130px;" onchange="app.generateAnalytics()">
+                <option value="7">Last 7 days</option>
+                <option value="30" selected>Last 30 days</option>
+                <option value="90">Last 90 days</option>
+                <option value="365">Last Year</option>
+              </select>
+              <input type="date" id="analyticsStartDate" style="width: 120px;" onchange="app.generateAnalytics()">
+              <input type="date" id="analyticsEndDate" style="width: 120px;" onchange="app.generateAnalytics()">
+              <button class="btn btn-primary btn-small" onclick="app.exportAnalytics()">📥 Export Report</button>
+            </div>
+          </div>
+
+          <div class="grid grid-4 mb-24">
+            <div class="card kpi-card">
+              <div class="kpi-label">Total Sales</div>
+              <div class="kpi-value">₹24.58L</div>
+              <div class="kpi-change positive">↑ 12%</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Conversion Rate</div>
+              <div class="kpi-value">3.2%</div>
+              <div class="kpi-change positive">↑ 0.5%</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Avg Order Value</div>
+              <div class="kpi-value">₹1,999</div>
+              <div class="kpi-change positive">↑ 3%</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Repeat Orders</div>
+              <div class="kpi-value">23%</div>
+              <div class="kpi-change positive">↑ 2%</div>
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <h3 style="margin-bottom: 16px;">Daily Revenue Trend</h3>
+              <div class="chart-container">
+                <div class="chart-bar" style="height: 30%;"></div>
+                <div class="chart-bar" style="height: 50%;"></div>
+                <div class="chart-bar" style="height: 40%;"></div>
+                <div class="chart-bar" style="height: 70%;"></div>
+                <div class="chart-bar" style="height: 60%;"></div>
+                <div class="chart-bar" style="height: 85%;"></div>
+                <div class="chart-bar" style="height: 90%;"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="margin-bottom: 16px;">Category Distribution</h3>
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div class="flex-between">
+                  <span>Necklace Sets</span>
+                  <span class="text-gold font-700">45%</span>
+                </div>
+                <div style="width: 100%; height: 8px; background: var(--bg-dark); border-radius: 4px; overflow: hidden;">
+                  <div style="width: 45%; height: 100%; background: var(--primary-gold);"></div>
+                </div>
+
+                <div class="flex-between" style="margin-top: 8px;">
+                  <span>Earrings</span>
+                  <span class="text-gold font-700">30%</span>
+                </div>
+                <div style="width: 100%; height: 8px; background: var(--bg-dark); border-radius: 4px; overflow: hidden;">
+                  <div style="width: 30%; height: 100%; background: var(--primary-gold);"></div>
+                </div>
+
+                <div class="flex-between" style="margin-top: 8px;">
+                  <span>Bangles</span>
+                  <span class="text-gold font-700">15%</span>
+                </div>
+                <div style="width: 100%; height: 8px; background: var(--bg-dark); border-radius: 4px; overflow: hidden;">
+                  <div style="width: 15%; height: 100%; background: var(--primary-gold);"></div>
+                </div>
+
+                <div class="flex-between" style="margin-top: 8px;">
+                  <span>Cosmetics</span>
+                  <span class="text-gold font-700">10%</span>
+                </div>
+                <div style="width: 100%; height: 8px; background: var(--bg-dark); border-radius: 4px; overflow: hidden;">
+                  <div style="width: 10%; height: 100%; background: var(--primary-gold);"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="margin-bottom: 16px;">Top Products</h3>
+              <table style="width:100%; border-collapse:collapse; font-size:12px;">
+                <thead>
+                  <tr>
+                    <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Product</th>
+                    <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Units Sold</th>
+                    <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Revenue</th>
+                    <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Avg Rating</th>
+                    <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Trend</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="padding:12px;">Premium AD Necklace Set</td>
+                    <td style="padding:12px; font-weight:600;">234</td>
+                    <td style="padding:12px;">₹3,03,666</td>
+                    <td style="padding:12px;">4.8⭐</td>
+                    <td style="padding:12px; color:var(--success-green);">↑ 15%</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:12px;">Gold Plated Bangles Set</td>
+                    <td style="padding:12px; font-weight:600;">189</td>
+                    <td style="padding:12px;">₹1,32,111</td>
+                    <td style="padding:12px;">4.7⭐</td>
+                    <td style="padding:12px; color:var(--success-green);">↑ 8%</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:12px;">Royal Jhumka Earrings</td>
+                    <td style="padding:12px; font-weight:600;">156</td>
+                    <td style="padding:12px;">₹93,444</td>
+                    <td style="padding:12px;">4.5⭐</td>
+                    <td style="padding:12px; color:var(--success-green);">↑ 12%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN: COUPON ANALYTICS -->
+        <div class="screen" data-screen="coupon-analytics">
+          <div class="flex-between mb-24">
+            <h2 style="font-size: 24px;">Coupon Analytics</h2>
+            <button class="btn btn-secondary btn-small" onclick="app.navigateTo('dashboard')">← Dashboard</button>
+          </div>
+
+          <!-- Summary Stats -->
+          <div class="grid grid-4 mb-24">
+            <div class="card kpi-card">
+              <div class="kpi-label">Total Coupons</div>
+              <div class="kpi-value" id="totalCoupons">6</div>
+              <div style="font-size:12px; color:var(--text-gray); margin-top:8px;">Active: <span id="activeCoupons">5</span></div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Total Redeemed</div>
+              <div class="kpi-value" id="totalRedemptions">924</div>
+              <div class="kpi-change positive">↑ 18%</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Discount Cost</div>
+              <div class="kpi-value" id="totalDiscountCost">₹26k</div>
+              <div style="font-size:12px; color:var(--text-gray); margin-top:8px;">Total given</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Avg Redemption</div>
+              <div class="kpi-value" id="avgRedemptionRate">78%</div>
+              <div style="font-size:12px; color:var(--text-gray); margin-top:8px;">Rate</div>
+            </div>
+          </div>
+
+          <!-- Coupon Details Table -->
+          <div class="card">
+            <table style="width:100%; border-collapse:collapse;">
+              <thead>
+                <tr>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Code</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Redemption %</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Discount Cost</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Revenue</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Net Impact</th>
+                  <th style="text-align:left; padding:12px; border-bottom:1px solid var(--border-color);">Status</th>
+                </tr>
+              </thead>
+              <tbody id="couponAnalyticsTable">
+                <!-- Will be populated by loadCouponAnalytics() -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SCREEN: PROMOTIONS -->
+        <div class="screen" data-screen="promotions">
+          <div class="flex-between mb-24">
+            <div>
+              <h2 style="font-size: 24px;">Promotions & Coupons</h2>
+            </div>
+            <button class="btn btn-primary" onclick="app.openCouponModal()">+ Create Coupon</button>
+          </div>
+
+          <div class="card mb-24">
+            <h3 style="margin-bottom: 16px;">Active Coupons</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Discount</th>
+                  <th>Min Purchase</th>
+                  <th>Used</th>
+                  <th>Status</th>
+                  <th>Expires</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="font-700">WELCOME20</span></td>
+                  <td>₹100</td>
+                  <td>₹500</td>
+                  <td>456</td>
+                  <td><span class="status-badge status-delivered">ACTIVE</span></td>
+                  <td>31 Dec 2026</td>
+                  <td><button class="btn btn-secondary btn-small">Edit</button></td>
+                </tr>
+                <tr>
+                  <td><span class="font-700">FESTIVE50</span></td>
+                  <td>₹50</td>
+                  <td>₹1,000</td>
+                  <td>234</td>
+                  <td><span class="status-badge status-delivered">ACTIVE</span></td>
+                  <td>31 Oct 2026</td>
+                  <td><button class="btn btn-secondary btn-small">Edit</button></td>
+                </tr>
+                <tr>
+                  <td><span class="font-700">SAVE200</span></td>
+                  <td>₹200</td>
+                  <td>₹2,000</td>
+                  <td>89</td>
+                  <td><span class="status-badge status-delivered">ACTIVE</span></td>
+                  <td>31 Dec 2026</td>
+                  <td><button class="btn btn-secondary btn-small">Edit</button></td>
+                </tr>
+                <tr>
+                  <td><span class="font-700">SUMMER30</span></td>
+                  <td>30%</td>
+                  <td>₹500</td>
+                  <td>120</td>
+                  <td><span class="status-badge status-pending">INACTIVE</span></td>
+                  <td>30 Aug 2026</td>
+                  <td><button class="btn btn-secondary btn-small">Activate</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SCREEN: USERS -->
+        <div class="screen" data-screen="users">
+          <div class="flex-between mb-24">
+            <div>
+              <h2 style="font-size: 24px;">User Management</h2>
+            </div>
+            <button class="btn btn-primary" onclick="app.openUserModal()">+ Add User</button>
+          </div>
+
+          <div class="card">
+            <table>
+              <thead>
+                <tr>
+                  <th>User ID</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Joined</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>ADM-001</td>
+                  <td>Admin User</td>
+                  <td>admin@katariya.com</td>
+                  <td><span class="text-gold">Admin</span></td>
+                  <td><span class="status-badge status-delivered">ACTIVE</span></td>
+                  <td>01 Jan 2024</td>
+                  <td><button class="btn btn-secondary btn-small">Edit</button></td>
+                </tr>
+                <tr>
+                  <td>OPS-001</td>
+                  <td>Operations Manager</td>
+                  <td>ops@katariya.com</td>
+                  <td><span class="text-gold">Manager</span></td>
+                  <td><span class="status-badge status-delivered">ACTIVE</span></td>
+                  <td>15 Jan 2024</td>
+                  <td><button class="btn btn-secondary btn-small">Edit</button></td>
+                </tr>
+                <tr>
+                  <td>STF-001</td>
+                  <td>Support Staff</td>
+                  <td>support@katariya.com</td>
+                  <td><span class="text-gold">Staff</span></td>
+                  <td><span class="status-badge status-delivered">ACTIVE</span></td>
+                  <td>01 Feb 2024</td>
+                  <td><button class="btn btn-secondary btn-small">Edit</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SCREEN: ORDER DETAIL -->
+        <div class="screen" data-screen="order-detail">
+          <div class="flex-between mb-24">
+            <div>
+              <h2 style="font-size: 24px;" id="orderDetailTitle">Order #KAT123456</h2>
+            </div>
+            <button class="btn btn-secondary btn-small" onclick="app.navigateTo('orders')">← Back to Orders</button>
+          </div>
+
+          <div class="grid grid-2 mb-24">
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; margin-bottom:16px;">
+                <h3>Order Information</h3>
+                <span class="status-badge status-confirmed" id="orderDetailStatus">CONFIRMED</span>
+              </div>
+              <div style="display:grid; gap:12px;">
+                <div class="flex-between">
+                  <span class="text-gray">Order ID</span>
+                  <span class="font-600" id="orderDetailID">#KAT123456</span>
+                </div>
+                <div class="flex-between">
+                  <span class="text-gray">Customer</span>
+                  <span id="orderDetailCustomer">Neha Sharma</span>
+                </div>
+                <div class="flex-between">
+                  <span class="text-gray">Email</span>
+                  <span id="orderDetailEmail">neha@email.com</span>
+                </div>
+                <div class="flex-between">
+                  <span class="text-gray">Phone</span>
+                  <span id="orderDetailPhone">+91 98160-02010</span>
+                </div>
+                <div class="flex-between">
+                  <span class="text-gray">Order Date</span>
+                  <span id="orderDetailDate">28 Jun 2026, 10:30 AM</span>
+                </div>
+                <div class="flex-between">
+                  <span class="text-gray">Payment Method</span>
+                  <span id="orderDetailPayment">UPI - Google Pay</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="margin-bottom:16px;">Delivery Address</h3>
+              <div style="font-size:13px; line-height:1.8;">
+                <div id="orderDetailAddress">
+                  <div class="font-600">Neha Sharma</div>
+                  <div>+91 98160-02010</div>
+                  <div style="color:var(--text-gray); margin-top:8px;">Flat 102, Greenwood Apartments</div>
+                  <div style="color:var(--text-gray);">Saket, New Delhi - 110017</div>
+                </div>
+              </div>
+              <button class="btn btn-secondary btn-small" style="width:100%; margin-top:16px;">Edit Address</button>
+            </div>
+          </div>
+
+          <div class="card mb-24">
+            <h3 style="margin-bottom:16px;">Order Items</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Product Name</th>
+                  <th>Qty</th>
+                  <th>Price</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody id="orderDetailItems">
+                <tr>
+                  <td>KAT-NK-12456</td>
+                  <td>Premium AD Necklace Set</td>
+                  <td>1</td>
+                  <td>₹1,299</td>
+                  <td>₹1,299</td>
+                </tr>
+                <tr>
+                  <td>KAT-BNG-00567</td>
+                  <td>Gold Plated Bangles Set</td>
+                  <td>1</td>
+                  <td>₹599</td>
+                  <td>₹599</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-2 mb-24">
+            <div class="card">
+              <h3 style="margin-bottom:16px;">Order Summary</h3>
+              <div style="display:grid; gap:12px; font-size:13px;">
+                <div class="flex-between">
+                  <span>Subtotal</span>
+                  <span id="orderDetailSubtotal">₹1,898</span>
+                </div>
+                <div class="flex-between">
+                  <span>Discount</span>
+                  <span style="color:var(--success-green);">-₹310</span>
+                </div>
+                <div class="flex-between">
+                  <span>Delivery Charge</span>
+                  <span>₹60</span>
+                </div>
+                <div style="border-top:1px solid var(--border-color); padding-top:8px; margin-top:8px;">
+                  <div class="flex-between font-600">
+                    <span>Total Amount</span>
+                    <span id="orderDetailTotal">₹1,648</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="margin-bottom:16px;">Actions</h3>
+              <div style="display:grid; gap:8px;">
+                <button class="btn btn-primary btn-small" style="width:100%;" onclick="app.updateOrderStatus()">Update Status</button>
+                <button class="btn btn-secondary btn-small" style="width:100%;">View Tracking</button>
+                <button class="btn btn-secondary btn-small" style="width:100%;">Print Invoice</button>
+                <button class="btn btn-secondary btn-small" style="width:100%;">Send Notification</button>
+                <button class="btn btn-danger" style="width:100%;" onclick="app.refundOrder()">Initiate Refund</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-bottom:16px;">Order Timeline</h3>
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <div class="flex-between">
+                <div>
+                  <div class="font-600">Order Placed</div>
+                  <div class="text-gray text-12">28 Jun 2026, 10:30 AM</div>
+                </div>
+                <span style="color:var(--success-green);">✓</span>
+              </div>
+              <div class="flex-between">
+                <div>
+                  <div class="font-600">Payment Confirmed</div>
+                  <div class="text-gray text-12">28 Jun 2026, 10:35 AM</div>
+                </div>
+                <span style="color:var(--success-green);">✓</span>
+              </div>
+              <div class="flex-between">
+                <div>
+                  <div class="font-600">Processing</div>
+                  <div class="text-gray text-12">29 Jun 2026, 9:00 AM</div>
+                </div>
+                <span style="color:var(--success-green);">✓</span>
+              </div>
+              <div class="flex-between">
+                <div>
+                  <div class="font-600">Dispatched</div>
+                  <div class="text-gray text-12">30 Jun 2026, 2:00 PM</div>
+                </div>
+                <span style="color:var(--warning-amber);">→</span>
+              </div>
+              <div class="flex-between">
+                <div>
+                  <div class="font-600">Out for Delivery</div>
+                  <div class="text-gray text-12">Expected: 02 Jul 2026</div>
+                </div>
+                <span style="color:var(--text-gray);">○</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN: SETTINGS -->
+        <div class="screen" data-screen="settings">
+          <div class="mb-24">
+            <h2 style="font-size: 24px;">System Settings</h2>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <h3 style="margin-bottom: 16px;">RetailBoom Integration</h3>
+              <div class="form-group">
+                <label>API Key</label>
+                <input type="password" value="••••••••••••••••" style="width: 100%;">
+              </div>
+              <div class="form-group">
+                <label>Sync Interval</label>
+                <select style="width: 100%;">
+                  <option>Every 5 minutes</option>
+                  <option>Every 15 minutes</option>
+                  <option>Every 30 minutes</option>
+                  <option>Hourly</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>
+                  <input type="checkbox" checked> Auto-sync enabled
+                </label>
+              </div>
+              <div class="flex-between">
+                <span class="text-gray text-12">Last sync: 2 minutes ago</span>
+                <button class="btn btn-primary btn-small">Test Connection</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="margin-bottom: 16px;">Payment Gateway</h3>
+              <div class="form-group">
+                <label>Provider</label>
+                <select style="width: 100%;">
+                  <option>Razorpay</option>
+                  <option>PayU</option>
+                  <option>Instamojo</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Merchant ID</label>
+                <input type="text" value="MERCHANT_ID_123" style="width: 100%;">
+              </div>
+              <div class="form-group">
+                <label>API Key</label>
+                <input type="password" value="••••••••••••••••" style="width: 100%;">
+              </div>
+              <button class="btn btn-primary btn-small">Update Settings</button>
+            </div>
+
+            <div class="card">
+              <h3 style="margin-bottom: 16px;">Notifications</h3>
+              <div class="form-group">
+                <label>
+                  <input type="checkbox" checked> Email notifications for new orders
+                </label>
+              </div>
+              <div class="form-group">
+                <label>
+                  <input type="checkbox" checked> SMS alerts for high-value orders
+                </label>
+              </div>
+              <div class="form-group">
+                <label>
+                  <input type="checkbox" checked> Inventory alerts
+                </label>
+              </div>
+              <button class="btn btn-primary btn-small">Update Preferences</button>
+            </div>
+
+            <div class="card">
+              <h3 style="margin-bottom: 16px;">Delivery Settings</h3>
+              <div class="form-group">
+                <label>Standard Delivery Charge</label>
+                <input type="text" value="₹60" style="width: 100%;">
+              </div>
+              <div class="form-group">
+                <label>Free Shipping Above</label>
+                <input type="text" value="₹1000" style="width: 100%;">
+              </div>
+              <div class="form-group">
+                <label>Estimated Delivery Days</label>
+                <input type="text" value="5" style="width: 100%;">
+              </div>
+              <button class="btn btn-primary btn-small">Save Changes</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span id="modalTitle">Modal</span>
+        <button class="modal-close" onclick="app.closeModal()">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const MOCK_PRODUCTS = [
+      { id: 1, name: 'Premium AD Necklace Set', sku: 'KAT-NK-12456', category: 'Necklace Sets', price: 1299, mrp: 2199, stock: 45, discount: 41, status: 'active', image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=400&h=400&fit=crop' },
+      { id: 2, name: 'Royal Jhumka Earrings', sku: 'KAT-EAR-00123', category: 'Earrings', price: 599, mrp: 999, stock: 8, discount: 40, status: 'active', image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=400&h=400&fit=crop' },
+      { id: 3, name: 'Gold Plated Bangles Set', sku: 'KAT-BNG-00567', category: 'Bangles', price: 699, mrp: 1199, stock: 32, discount: 42, status: 'active', image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=400&h=400&fit=crop' }
+    ];
+
+    const MOCK_ORDERS = [
+      { id: 1, orderNumber: '#KAT123456', customer: 'Neha Sharma', email: 'neha@email.com', phone: '+91 98160-02010', items: 2, itemList: 'Premium AD Necklace Set, Gold Plated Bangles', totalAmount: 1998, status: 'DELIVERED', paymentMethod: 'UPI - Google Pay', date: '28 Jun 2026', paymentStatus: 'Paid' },
+      { id: 2, orderNumber: '#KAT123455', customer: 'Priya Singh', email: 'priya@email.com', phone: '+91 98160-02011', items: 1, itemList: 'Royal Jhumka Earrings', totalAmount: 599, status: 'SHIPPED', paymentMethod: 'Card - Visa', date: '27 Jun 2026', paymentStatus: 'Paid' },
+      { id: 3, orderNumber: '#KAT123454', customer: 'Anjali Patel', email: 'anjali@email.com', phone: '+91 98160-02012', items: 3, itemList: 'Kundan Earrings, Silver Bangles, Pearl Drop Earrings', totalAmount: 1897, status: 'DELIVERED', paymentMethod: 'UPI - PhonePe', date: '26 Jun 2026', paymentStatus: 'Paid' },
+      { id: 4, orderNumber: '#KAT123453', customer: 'Megha Kapoor', email: 'megha@email.com', phone: '+91 98160-02013', items: 1, itemList: 'Cocktail Ring Set', totalAmount: 499, status: 'PENDING', paymentMethod: 'COD', date: '25 Jun 2026', paymentStatus: 'Pending' },
+      { id: 5, orderNumber: '#KAT123452', customer: 'Ritika Desai', email: 'ritika@email.com', phone: '+91 98160-02014', items: 2, itemList: 'Bridal Combo Set, Chandelier Earrings', totalAmount: 2898, status: 'CONFIRMED', paymentMethod: 'Card - Amex', date: '24 Jun 2026', paymentStatus: 'Paid' },
+      { id: 6, orderNumber: '#KAT123451', customer: 'Pooja Verma', email: 'pooja@email.com', phone: '+91 98160-02015', items: 5, itemList: 'Bridal Necklace Set + 4 items', totalAmount: 5499, status: 'PROCESSING', paymentMethod: 'UPI - Google Pay', date: '23 Jun 2026', paymentStatus: 'Paid' },
+      { id: 7, orderNumber: '#KAT123450', customer: 'Sneha Gupta', email: 'sneha@email.com', phone: '+91 98160-02016', items: 3, itemList: 'Gold Lipstick, Kajal Liner, Red Lipstick', totalAmount: 897, status: 'SHIPPED', paymentMethod: 'Card - Mastercard', date: '22 Jun 2026', paymentStatus: 'Paid' },
+      { id: 8, orderNumber: '#KAT123449', customer: 'Divya Singh', email: 'divya@email.com', phone: '+91 98160-02017', items: 1, itemList: 'Pearl Necklace Set', totalAmount: 799, status: 'CANCELLED', paymentMethod: 'UPI - Paytm', date: '21 Jun 2026', paymentStatus: 'Refunded', refundAmount: 799 },
+      { id: 9, orderNumber: '#KAT123448', customer: 'Deepika Patel', email: 'deepika@email.com', phone: '+91 98160-02018', items: 2, itemList: 'Kundan Earrings, Silver Bangles', totalAmount: 1398, status: 'DELIVERED', paymentMethod: 'COD', date: '20 Jun 2026', paymentStatus: 'Paid' },
+      { id: 10, orderNumber: '#KAT123447', customer: 'Kavya Sharma', email: 'kavya@email.com', phone: '+91 98160-02019', items: 1, itemList: 'Oxidized Silver Ring', totalAmount: 399, status: 'PENDING', paymentMethod: 'Card - Visa', date: '19 Jun 2026', paymentStatus: 'Failed' },
+      { id: 11, orderNumber: '#KAT123446', customer: 'Meera Singh', email: 'meera@email.com', phone: '+91 98160-02020', items: 2, itemList: 'AD Stone Earrings, Floral Bangles', totalAmount: 848, status: 'SHIPPED', paymentMethod: 'COD', date: '18 Jun 2026', paymentStatus: 'Pending' },
+      { id: 12, orderNumber: '#KAT123445', customer: 'Swati Verma', email: 'swati@email.com', phone: '+91 98160-02021', items: 4, itemList: 'Bridal Necklace Set + 3 accessories', totalAmount: 3599, status: 'DELIVERED', paymentMethod: 'UPI - Google Pay', date: '17 Jun 2026', paymentStatus: 'Paid' },
+      { id: 13, orderNumber: '#KAT123444', customer: 'Isha Reddy', email: 'isha@email.com', phone: '+91 98160-02022', items: 1, itemList: 'Diamond Style Choker', totalAmount: 899, status: 'CONFIRMED', paymentMethod: 'Card - Visa', date: '16 Jun 2026', paymentStatus: 'Paid' },
+      { id: 14, orderNumber: '#KAT123443', customer: 'Nisha Gupta', email: 'nisha@email.com', phone: '+91 98160-02023', items: 3, itemList: 'Pearl Drop Earrings, Cocktail Ring Set, Gold Lipstick', totalAmount: 1697, status: 'SHIPPED', paymentMethod: 'UPI - PhonePe', date: '15 Jun 2026', paymentStatus: 'Paid' },
+      { id: 15, orderNumber: '#KAT123442', customer: 'Riya Singh', email: 'riya@email.com', phone: '+91 98160-02024', items: 3, itemList: 'Bridal Combo Set, Chandelier Earrings, Gold Lipstick', totalAmount: 4599, status: 'CONFIRMED', paymentMethod: 'Card - Amex', date: '14 Jun 2026', paymentStatus: 'Paid' },
+      { id: 16, orderNumber: '#KAT123441', customer: 'Priya Sharma', email: 'priya.s@email.com', phone: '+91 98160-02025', items: 2, itemList: 'Kundan Necklace Set, Floral Bangles', totalAmount: 1748, status: 'PROCESSING', paymentMethod: 'COD', date: '13 Jun 2026', paymentStatus: 'Pending' },
+      { id: 17, orderNumber: '#KAT123440', customer: 'Anusha Dutta', email: 'anusha@email.com', phone: '+91 98160-02026', items: 1, itemList: 'Premium AD Necklace Set', totalAmount: 1299, status: 'DELIVERED', paymentMethod: 'UPI - Google Pay', date: '12 Jun 2026', paymentStatus: 'Paid' },
+      { id: 18, orderNumber: '#KAT123439', customer: 'Sakshi Patel', email: 'sakshi@email.com', phone: '+91 98160-02027', items: 2, itemList: 'Pearl Necklace Set, Pearl Drop Earrings', totalAmount: 1298, status: 'SHIPPED', paymentMethod: 'Card - Mastercard', date: '11 Jun 2026', paymentStatus: 'Paid' },
+      { id: 19, orderNumber: '#KAT123438', customer: 'Geeta Verma', email: 'geeta@email.com', phone: '+91 98160-02028', items: 4, itemList: 'Party Wear Combo + extras', totalAmount: 2399, status: 'CANCELLED', paymentMethod: 'UPI - Paytm', date: '10 Jun 2026', paymentStatus: 'Refunded', refundAmount: 2399 },
+      { id: 20, orderNumber: '#KAT123437', customer: 'Harini Singh', email: 'harini@email.com', phone: '+91 98160-02029', items: 1, itemList: 'Gold Plated Necklace Set', totalAmount: 1599, status: 'PENDING', paymentMethod: 'Card - Visa', date: '09 Jun 2026', paymentStatus: 'Pending' },
+      { id: 21, orderNumber: '#KAT123436', customer: 'Vidya Kapoor', email: 'vidya@email.com', phone: '+91 98160-02030', items: 3, itemList: 'Kundan Earrings, Cocktail Ring Set, Silver Bangles', totalAmount: 1897, status: 'DELIVERED', paymentMethod: 'COD', date: '08 Jun 2026', paymentStatus: 'Paid' },
+      { id: 22, orderNumber: '#KAT123435', customer: 'Preeti Desai', email: 'preeti@email.com', phone: '+91 98160-02031', items: 2, itemList: 'Bridal Necklace Set, Chandelier Earrings', totalAmount: 2098, status: 'SHIPPED', paymentMethod: 'UPI - Google Pay', date: '07 Jun 2026', paymentStatus: 'Paid' },
+      { id: 23, orderNumber: '#KAT123434', customer: 'Ananya Singh', email: 'ananya@email.com', phone: '+91 98160-02032', items: 1, itemList: 'Royal Jhumka Earrings', totalAmount: 599, status: 'DELIVERED', paymentMethod: 'Card - Visa', date: '06 Jun 2026', paymentStatus: 'Paid' },
+      { id: 24, orderNumber: '#KAT123433', customer: 'Kavya Reddy', email: 'kavya.r@email.com', phone: '+91 98160-02033', items: 5, itemList: 'Bridal Collection Bundle', totalAmount: 8999, status: 'PROCESSING', paymentMethod: 'Card - Amex', date: '05 Jun 2026', paymentStatus: 'Paid' },
+      { id: 25, orderNumber: '#KAT123432', customer: 'Neha Verma', email: 'neha.v@email.com', phone: '+91 98160-02034', items: 2, itemList: 'Gold Plated Bangles Set, Gold Lipstick', totalAmount: 998, status: 'CONFIRMED', paymentMethod: 'UPI - PhonePe', date: '04 Jun 2026', paymentStatus: 'Paid' }
+    ];
+
+    const MOCK_INVENTORY = [
+      { id: 1, sku: 'KAT-NK-12456', name: 'Premium AD Necklace Set', category: 'Necklace Sets', current: 45, reorderLevel: 20, dailyAvg: 2, supplier: 'J&K Jewels', lastReorder: '15 Jun 2026', leadTime: 7 },
+      { id: 2, sku: 'KAT-EAR-00123', name: 'Royal Jhumka Earrings', category: 'Earrings', current: 8, reorderLevel: 15, dailyAvg: 1.5, supplier: 'Luxury Imports', lastReorder: '20 Jun 2026', leadTime: 5 },
+      { id: 3, sku: 'KAT-BNG-00567', name: 'Gold Plated Bangles Set', category: 'Bangles', current: 32, reorderLevel: 20, dailyAvg: 1, supplier: 'J&K Jewels', lastReorder: '10 Jun 2026', leadTime: 7 }
+    ];
+
+    const MOCK_COUPONS = [
+      { id: 1, code: 'WELCOME20', discount: 100, type: 'fixed', minPurchase: 500, maxDiscount: 100, distributed: 500, redeemed: 456, status: 'active', created: '01 Jun 2026' },
+      { id: 2, code: 'FESTIVE50', discount: 50, type: 'fixed', minPurchase: 1000, maxDiscount: 50, distributed: 300, redeemed: 234, status: 'active', created: '10 Jun 2026' },
+      { id: 3, code: 'SAVE200', discount: 200, type: 'fixed', minPurchase: 2000, maxDiscount: 200, distributed: 150, redeemed: 89, status: 'active', created: '15 Jun 2026' },
+      { id: 4, code: 'MONSOON25', discount: 25, type: 'percentage', minPurchase: 1000, maxDiscount: 700, distributed: 100, redeemed: 0, status: 'active', created: '28 Jun 2026' },
+      { id: 5, code: 'SUMMER30', discount: 30, type: 'percentage', minPurchase: 500, maxDiscount: 500, distributed: 300, redeemed: 200, status: 'expired', created: '01 Aug 2025' },
+      { id: 6, code: 'EARRING20', discount: 20, type: 'fixed', minPurchase: 300, maxDiscount: 20, distributed: 200, redeemed: 145, status: 'active', category: 'Earrings', created: '10 Jun 2026' }
+    ];
+
+    const app = {
+      currentScreen: 'dashboard',
+
+      navigateTo(screen) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.querySelector(`[data-screen="${screen}"]`).classList.add('active');
+
+        document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+        document.querySelector(`[data-screen="${screen}"][class*="menu"]`) ||
+        document.querySelector(`.menu-item[data-screen="${screen}"]`)?.classList.add('active');
+
+        const titles = {
+          'dashboard': 'Dashboard',
+          'orders': 'Order Management',
+          'inventory': 'Inventory Management',
+          'products': 'Product Catalog',
+          'analytics': 'Analytics & Reports',
+          'promotions': 'Promotions & Coupons',
+          'coupon-analytics': 'Coupon Analytics',
+          'users': 'User Management',
+          'settings': 'System Settings'
+        };
+
+        document.getElementById('screenTitle').textContent = titles[screen] || screen;
+        this.currentScreen = screen;
+
+        // Load data for specific screens
+        if (screen === 'orders') {
+          setTimeout(() => this.loadOrders(), 50);
+        } else if (screen === 'products') {
+          setTimeout(() => this.loadProducts(), 50);
+        } else if (screen === 'inventory') {
+          setTimeout(() => this.loadInventory(), 50);
+        } else if (screen === 'analytics') {
+          setTimeout(() => this.generateAnalytics(), 50);
+        } else if (screen === 'promotions') {
+          setTimeout(() => this.loadPromotions(), 50);
+        } else if (screen === 'coupon-analytics') {
+          setTimeout(() => this.loadCouponAnalytics(), 50);
+        } else if (screen === 'users') {
+          setTimeout(() => this.loadUsers(), 50);
+        } else if (screen === 'settings') {
+          setTimeout(() => this.loadSettings(), 50);
+        }
+      },
+
+      syncInventory() {
+        alert('🔄 Syncing inventory with RetailBoom...\n\n✓ Inventory synced successfully!');
+      },
+
+      openProductModal() {
+        document.getElementById('modalTitle').textContent = 'Add Product';
+        document.getElementById('modalBody').innerHTML = `
+          <div class="form-group">
+            <label>Product Name</label>
+            <input type="text" placeholder="Enter product name">
+          </div>
+          <div class="form-group">
+            <label>SKU</label>
+            <input type="text" placeholder="KAT-XXX-00000">
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select>
+              <option>Necklace Sets</option>
+              <option>Earrings</option>
+              <option>Bangles</option>
+              <option>Rings</option>
+              <option>Cosmetics</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Price (₹)</label>
+            <input type="number" placeholder="1000">
+          </div>
+          <div class="form-group">
+            <label>MRP (₹)</label>
+            <input type="number" placeholder="2000">
+          </div>
+          <div class="form-group">
+            <label>Stock Quantity</label>
+            <input type="number" placeholder="50">
+          </div>
+          <div style="display: flex; gap: 12px; margin-top: 20px;">
+            <button class="btn btn-secondary" style="flex:1;" onclick="app.closeModal()">Cancel</button>
+            <button class="btn btn-primary" style="flex:1;" onclick="app.closeModal(); alert('Product added successfully!')">Add Product</button>
+          </div>
+        `;
+        document.getElementById('modal').classList.add('active');
+      },
+
+      openCouponModal() {
+        document.getElementById('modalTitle').textContent = 'Create Coupon';
+        document.getElementById('modalBody').innerHTML = `
+          <div class="form-group">
+            <label>Coupon Code</label>
+            <input type="text" placeholder="e.g., SAVE200">
+          </div>
+          <div class="form-group">
+            <label>Discount Type</label>
+            <select>
+              <option>Fixed Amount (₹)</option>
+              <option>Percentage (%)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Discount Value</label>
+            <input type="number" placeholder="200">
+          </div>
+          <div class="form-group">
+            <label>Minimum Purchase (₹)</label>
+            <input type="number" placeholder="1000">
+          </div>
+          <div class="form-group">
+            <label>Expires On</label>
+            <input type="date">
+          </div>
+          <div style="display: flex; gap: 12px; margin-top: 20px;">
+            <button class="btn btn-secondary" style="flex:1;" onclick="app.closeModal()">Cancel</button>
+            <button class="btn btn-primary" style="flex:1;" onclick="app.closeModal(); alert('Coupon created successfully!')">Create Coupon</button>
+          </div>
+        `;
+        document.getElementById('modal').classList.add('active');
+      },
+
+      openUserModal() {
+        document.getElementById('modalTitle').textContent = 'Add User';
+        document.getElementById('modalBody').innerHTML = `
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" placeholder="Enter name">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" placeholder="user@katariya.com">
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <select>
+              <option>Admin</option>
+              <option>Manager</option>
+              <option>Staff</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>
+              <input type="checkbox" checked> Send login credentials via email
+            </label>
+          </div>
+          <div style="display: flex; gap: 12px; margin-top: 20px;">
+            <button class="btn btn-secondary" style="flex:1;" onclick="app.closeModal()">Cancel</button>
+            <button class="btn btn-primary" style="flex:1;" onclick="app.closeModal(); alert('User added successfully!')">Add User</button>
+          </div>
+        `;
+        document.getElementById('modal').classList.add('active');
+      },
+
+      closeModal() {
+        document.getElementById('modal').classList.remove('active');
+      },
+
+      viewOrderDetail(orderID, customer, status, email, phone, total, payment) {
+        document.getElementById('orderDetailTitle').textContent = `Order ${orderID}`;
+        document.getElementById('orderDetailID').textContent = orderID;
+        document.getElementById('orderDetailCustomer').textContent = customer;
+        document.getElementById('orderDetailStatus').textContent = status;
+        document.getElementById('orderDetailStatus').className = `status-badge status-${status.toLowerCase()}`;
+        document.getElementById('orderDetailEmail').textContent = email;
+        document.getElementById('orderDetailPhone').textContent = phone;
+        document.getElementById('orderDetailTotal').textContent = total;
+        document.getElementById('orderDetailSubtotal').textContent = total;
+        document.getElementById('orderDetailPayment').textContent = payment;
+
+        this.navigateTo('order-detail');
+      },
+
+      updateOrderStatus() {
+        alert('Order Status Updated:\n\n✓ Status changed to DISPATCHED\n✓ Notification sent to customer\n✓ Tracking ID: DL-RTN-789456');
+        document.getElementById('orderDetailStatus').textContent = 'DISPATCHED';
+      },
+
+      refundOrder() {
+        if (confirm('Initiate refund of ₹1,588?\n\nThis will:\n- Create refund transaction\n- Notify customer\n- Generate RMA number')) {
+          alert('✓ Refund Initiated\n\nRefund Amount: ₹1,588\nRMA Number: RMA-456789\nExpected Refund: 7-10 business days\n\nCustomer notified via email & SMS');
+        }
+      },
+
+      viewProductDetail(productId) {
+        const product = MOCK_PRODUCTS.find(p => p.id === productId);
+        if (!product) return;
+
+        document.getElementById('productDetailImage').src = product.image;
+        document.getElementById('productDetailName').textContent = product.name;
+        document.getElementById('productDetailSku').textContent = product.sku;
+        document.getElementById('productDetailCategory').textContent = product.category;
+
+        document.getElementById('editPrice').value = product.price;
+        document.getElementById('editStock').value = product.stock;
+        document.getElementById('editStatus').value = product.status;
+        document.getElementById('editDiscount').value = product.discount;
+
+        window.currentEditingProductId = productId;
+        this.navigateTo('product-detail');
+      },
+
+      saveProductChanges() {
+        const productId = window.currentEditingProductId;
+        const product = MOCK_PRODUCTS.find(p => p.id === productId);
+
+        if (!product) return;
+
+        product.price = parseFloat(document.getElementById('editPrice').value);
+        product.stock = parseInt(document.getElementById('editStock').value);
+        product.status = document.getElementById('editStatus').value;
+        product.discount = parseInt(document.getElementById('editDiscount').value);
+
+        localStorage.setItem('admin_products_edited', JSON.stringify(MOCK_PRODUCTS));
+
+        alert('✓ Product updated successfully!');
+        this.navigateTo('products');
+      },
+
+      calculateCouponAnalytics(coupon) {
+        const redemptionRate = coupon.distributed > 0 ? ((coupon.redeemed / coupon.distributed) * 100).toFixed(1) : 0;
+
+        let discountCost;
+        if (coupon.type === 'fixed') {
+          discountCost = coupon.redeemed * coupon.discount;
+        } else {
+          // For percentage, use average 60% of max discount
+          discountCost = Math.round(coupon.redeemed * coupon.maxDiscount * 0.6);
+        }
+
+        const avgOrderValue = 1500;
+        const revenue = coupon.redeemed * avgOrderValue;
+        const netImpact = revenue - discountCost;
+
+        return {
+          redemptionRate,
+          discountCost: Math.round(discountCost),
+          revenue: Math.round(revenue),
+          netImpact: Math.round(netImpact)
+        };
+      },
+
+      loadCouponAnalytics() {
+        const table = document.getElementById('couponAnalyticsTable');
+        table.innerHTML = '';
+
+        let totalDiscountCost = 0;
+        let activeCouponCount = 0;
+        let totalRedeemed = 0;
+        let totalRedemptionRates = [];
+
+        MOCK_COUPONS.forEach(coupon => {
+          const analytics = this.calculateCouponAnalytics(coupon);
+          totalDiscountCost += analytics.discountCost;
+          totalRedeemed += coupon.redeemed;
+
+          if (coupon.status === 'active') {
+            activeCouponCount++;
+            totalRedemptionRates.push(parseFloat(analytics.redemptionRate));
+          }
+
+          const statusColor = coupon.status === 'active' ? 'var(--success-green)' : 'var(--error-red)';
+
+          const row = `
+            <tr style="border-bottom:1px solid var(--border-color);">
+              <td style="padding:12px; font-weight:600;">${coupon.code}</td>
+              <td style="padding:12px;">${analytics.redemptionRate}%</td>
+              <td style="padding:12px;">₹${analytics.discountCost.toLocaleString()}</td>
+              <td style="padding:12px;">₹${analytics.revenue.toLocaleString()}</td>
+              <td style="padding:12px; color:var(--success-green); font-weight:600;">₹${analytics.netImpact.toLocaleString()}</td>
+              <td style="padding:12px; color:${statusColor}; font-weight:600;">${coupon.status.toUpperCase()}</td>
+            </tr>
+          `;
+          table.innerHTML += row;
+        });
+
+        // Update summary stats
+        document.getElementById('totalCoupons').textContent = MOCK_COUPONS.length;
+        document.getElementById('activeCoupons').textContent = activeCouponCount;
+        document.getElementById('totalRedemptions').textContent = totalRedeemed.toLocaleString();
+        document.getElementById('totalDiscountCost').textContent = '₹' + (totalDiscountCost / 1000).toFixed(0) + 'k';
+
+        const avgRate = totalRedemptionRates.length > 0 ? (totalRedemptionRates.reduce((a, b) => a + b) / totalRedemptionRates.length).toFixed(0) : 0;
+        document.getElementById('avgRedemptionRate').textContent = avgRate + '%';
+      },
+
+      loadOrders() {
+        const search = document.getElementById('orderSearch')?.value.toLowerCase() || '';
+        const status = document.getElementById('orderStatus')?.value || '';
+        const payment = document.getElementById('orderPayment')?.value || '';
+
+        let filtered = MOCK_ORDERS.filter(order => {
+          const matchSearch = !search || order.orderNumber.toLowerCase().includes(search) || order.customer.toLowerCase().includes(search);
+          const matchStatus = !status || order.status === status;
+          const matchPayment = !payment || order.paymentMethod.includes(payment);
+          return matchSearch && matchStatus && matchPayment;
+        });
+
+        const tableBody = document.getElementById('ordersTableBody');
+        tableBody.innerHTML = '';
+        let totalValue = 0;
+
+        filtered.forEach(order => {
+          const statusColor = {
+            'PENDING': '#f57c00',
+            'CONFIRMED': '#1976d2',
+            'PROCESSING': '#7b1fa2',
+            'SHIPPED': '#0097a7',
+            'DELIVERED': '#388e3c',
+            'CANCELLED': '#d32f2f',
+            'REFUNDED': '#616161'
+          };
+
+          totalValue += order.totalAmount;
+
+          const row = `
+            <tr style="border-bottom:1px solid var(--border-color);">
+              <td style="padding:12px;"><input type="checkbox" class="order-checkbox" value="${order.id}" onchange="app.updateBulkUI()"></td>
+              <td style="padding:12px; cursor:pointer; color:var(--primary-gold); font-weight:600;" onclick="app.viewOrderDetail('${order.orderNumber}', '${order.customer}', '${order.status}', '${order.email}', '${order.phone}', '₹${order.totalAmount}', '${order.paymentMethod}')">${order.orderNumber}</td>
+              <td style="padding:12px;">${order.customer}</td>
+              <td style="padding:12px;">${order.items} items</td>
+              <td style="padding:12px; font-weight:600;">₹${order.totalAmount.toLocaleString()}</td>
+              <td style="padding:12px; font-size:11px;">${order.paymentMethod}</td>
+              <td style="padding:12px;"><span class="status-badge" style="background:#e3f2fd; color:${statusColor[order.status]};">${order.status}</span></td>
+              <td style="padding:12px; font-size:12px;">${order.date}</td>
+              <td style="padding:12px;">
+                <button class="btn btn-secondary btn-small" onclick="app.viewOrderDetail('${order.orderNumber}', '${order.customer}', '${order.status}', '${order.email}', '${order.phone}', '₹${order.totalAmount}', '${order.paymentMethod}')">View</button>
+              </td>
+            </tr>
+          `;
+          tableBody.innerHTML += row;
+        });
+
+        document.getElementById('orderCount').textContent = filtered.length;
+        document.getElementById('orderValue').textContent = '₹' + totalValue.toLocaleString();
+      },
+
+      filterOrders() {
+        this.loadOrders();
+      },
+
+      updateBulkUI() {
+        const checked = document.querySelectorAll('.order-checkbox:checked').length;
+        const bulkActions = document.getElementById('bulkActions');
+        if (checked > 0) {
+          bulkActions.style.display = 'block';
+          document.getElementById('selectedCount').textContent = checked;
+        } else {
+          bulkActions.style.display = 'none';
+        }
+      },
+
+      toggleSelectAll() {
+        const selectAll = document.getElementById('selectAll').checked;
+        document.querySelectorAll('.order-checkbox').forEach(cb => cb.checked = selectAll);
+        this.updateBulkUI();
+      },
+
+      bulkChangeStatus() {
+        const status = prompt('New status (CONFIRMED/PROCESSING/SHIPPED/DELIVERED/CANCELLED):', 'PROCESSING');
+        if (!status) return;
+
+        const selected = Array.from(document.querySelectorAll('.order-checkbox:checked')).map(cb => parseInt(cb.value));
+        selected.forEach(id => {
+          const order = MOCK_ORDERS.find(o => o.id === id);
+          if (order) order.status = status;
+        });
+        alert(`✓ ${selected.length} orders updated to ${status}`);
+        this.loadOrders();
+        this.clearSelection();
+      },
+
+      bulkSendNotification() {
+        const selected = document.querySelectorAll('.order-checkbox:checked').length;
+        alert(`✓ Notifications sent to ${selected} customers`);
+      },
+
+      clearSelection() {
+        document.querySelectorAll('.order-checkbox').forEach(cb => cb.checked = false);
+        document.getElementById('selectAll').checked = false;
+        this.updateBulkUI();
+      },
+
+      exportOrders() {
+        const search = document.getElementById('orderSearch')?.value.toLowerCase() || '';
+        const status = document.getElementById('orderStatus')?.value || '';
+
+        let filtered = MOCK_ORDERS.filter(order => {
+          const matchSearch = !search || order.orderNumber.includes(search);
+          const matchStatus = !status || order.status === status;
+          return matchSearch && matchStatus;
+        });
+
+        let csv = 'Order ID,Customer,Email,Phone,Items,Amount,Status,Payment,Date\n';
+        filtered.forEach(order => {
+          csv += `${order.orderNumber},"${order.customer}","${order.email}","${order.phone}",${order.items},"₹${order.totalAmount}","${order.status}","${order.paymentMethod}","${order.date}"\n`;
+        });
+
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `orders-${new Date().toISOString().split('T')[0]}.csv`;
+        a.click();
+        alert(`✓ Exported ${filtered.length} orders`);
+      },
+
+      loadProducts() {
+        const search = document.getElementById('productSearch')?.value.toLowerCase() || '';
+        const category = document.getElementById('productCategory')?.value || '';
+        const status = document.getElementById('productStatus')?.value || '';
+
+        let filtered = MOCK_PRODUCTS.filter(product => {
+          const matchSearch = !search || product.name.toLowerCase().includes(search) || product.sku.toLowerCase().includes(search);
+          const matchCategory = !category || product.category === category;
+          const matchStatus = !status || product.status === status;
+          return matchSearch && matchCategory && matchStatus;
+        });
+
+        const tableBody = document.getElementById('productsTableBody');
+        tableBody.innerHTML = '';
+        let totalInventoryValue = 0;
+
+        filtered.forEach(product => {
+          const inventoryValue = product.price * product.stock;
+          totalInventoryValue += inventoryValue;
+
+          const row = `
+            <tr style="border-bottom:1px solid var(--border-color);">
+              <td style="padding:12px;"><input type="checkbox" class="product-checkbox" value="${product.id}" onchange="app.updateProductBulkUI()"></td>
+              <td style="padding:12px; font-size:12px; color:var(--text-gray);">${product.sku}</td>
+              <td style="padding:12px; cursor:pointer; color:var(--primary-gold); font-weight:600;" onclick="app.viewProductDetail(${product.id})">${product.name}</td>
+              <td style="padding:12px; font-size:12px;">${product.category}</td>
+              <td style="padding:12px; font-weight:600;">₹${product.price.toLocaleString()}</td>
+              <td style="padding:12px; text-decoration:line-through; color:var(--text-gray);">₹${product.mrp.toLocaleString()}</td>
+              <td style="padding:12px;">${product.stock} units</td>
+              <td style="padding:12px;"><span class="status-badge" style="background:#e8f5e9; color:#2e7d32;">${product.status === 'active' ? 'ACTIVE' : 'INACTIVE'}</span></td>
+              <td style="padding:12px;">
+                <button class="btn btn-secondary btn-small" onclick="app.viewProductDetail(${product.id})">Edit</button>
+              </td>
+            </tr>
+          `;
+          tableBody.innerHTML += row;
+        });
+
+        document.getElementById('productCount').textContent = filtered.length;
+        document.getElementById('productInventoryValue').textContent = '₹' + totalInventoryValue.toLocaleString();
+      },
+
+      filterProducts() {
+        this.loadProducts();
+      },
+
+      updateProductBulkUI() {
+        const checked = document.querySelectorAll('.product-checkbox:checked').length;
+        const bulkActions = document.getElementById('productBulkActions');
+        if (checked > 0) {
+          bulkActions.style.display = 'block';
+          document.getElementById('selectedProducts').textContent = checked;
+        } else {
+          bulkActions.style.display = 'none';
+        }
+      },
+
+      toggleSelectAllProducts() {
+        const selectAll = document.getElementById('selectAllProducts').checked;
+        document.querySelectorAll('.product-checkbox').forEach(cb => cb.checked = selectAll);
+        this.updateProductBulkUI();
+      },
+
+      bulkUpdatePrice() {
+        const percentage = prompt('Price adjustment (% - use negative for discount):', '10');
+        if (!percentage) return;
+
+        const selected = Array.from(document.querySelectorAll('.product-checkbox:checked')).map(cb => parseInt(cb.value));
+        const percent = parseFloat(percentage) / 100;
+
+        selected.forEach(id => {
+          const product = MOCK_PRODUCTS.find(p => p.id === id);
+          if (product) {
+            product.price = Math.round(product.price * (1 + percent));
+          }
+        });
+        alert(`✓ ${selected.length} products price updated by ${percentage}%`);
+        this.loadProducts();
+        this.clearProductSelection();
+      },
+
+      bulkUpdateStatus() {
+        const newStatus = prompt('New status (active/inactive):', 'active');
+        if (!newStatus) return;
+
+        const selected = Array.from(document.querySelectorAll('.product-checkbox:checked')).map(cb => parseInt(cb.value));
+        selected.forEach(id => {
+          const product = MOCK_PRODUCTS.find(p => p.id === id);
+          if (product) product.status = newStatus;
+        });
+        alert(`✓ ${selected.length} products status updated to ${newStatus}`);
+        this.loadProducts();
+        this.clearProductSelection();
+      },
+
+      clearProductSelection() {
+        document.querySelectorAll('.product-checkbox').forEach(cb => cb.checked = false);
+        document.getElementById('selectAllProducts').checked = false;
+        this.updateProductBulkUI();
+      },
+
+      exportProducts() {
+        const search = document.getElementById('productSearch')?.value.toLowerCase() || '';
+        const category = document.getElementById('productCategory')?.value || '';
+
+        let filtered = MOCK_PRODUCTS.filter(product => {
+          const matchSearch = !search || product.name.toLowerCase().includes(search);
+          const matchCategory = !category || product.category === category;
+          return matchSearch && matchCategory;
+        });
+
+        let csv = 'SKU,Product,Category,Price,MRP,Discount,Stock,Status\n';
+        filtered.forEach(product => {
+          const discount = Math.round(((product.mrp - product.price) / product.mrp) * 100);
+          csv += `${product.sku},"${product.name}","${product.category}","₹${product.price}","₹${product.mrp}","${discount}%",${product.stock},"${product.status}"\n`;
+        });
+
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `products-${new Date().toISOString().split('T')[0]}.csv`;
+        a.click();
+        alert(`✓ Exported ${filtered.length} products`);
+      },
+
+      loadInventory() {
+        const search = document.getElementById('inventorySearch')?.value.toLowerCase() || '';
+        const status = document.getElementById('inventoryStatus')?.value || '';
+
+        let filtered = MOCK_INVENTORY.filter(item => {
+          const matchSearch = !search || item.sku.toLowerCase().includes(search) || item.name.toLowerCase().includes(search);
+          let matchStatus = true;
+          if (status === 'in-stock') matchStatus = item.current > item.reorderLevel;
+          else if (status === 'low-stock') matchStatus = item.current > 0 && item.current <= item.reorderLevel;
+          else if (status === 'out-of-stock') matchStatus = item.current === 0;
+          return matchSearch && matchStatus;
+        });
+
+        const tableBody = document.getElementById('inventoryTableBody');
+        tableBody.innerHTML = '';
+        let lowStockCount = 0;
+        let outOfStockCount = 0;
+
+        filtered.forEach(item => {
+          let itemStatus = 'in-stock';
+          let statusColor = 'var(--success-green)';
+          let statusText = 'IN STOCK';
+
+          if (item.current === 0) {
+            itemStatus = 'out-of-stock';
+            statusColor = 'var(--error-red)';
+            statusText = 'OUT OF STOCK';
+            outOfStockCount++;
+          } else if (item.current <= item.reorderLevel) {
+            itemStatus = 'low-stock';
+            statusColor = 'var(--warning-amber)';
+            statusText = 'LOW STOCK';
+            lowStockCount++;
+          }
+
+          const daysUntilStockout = item.dailyAvg > 0 ? Math.floor(item.current / item.dailyAvg) : 999;
+
+          const row = `
+            <tr style="border-bottom:1px solid var(--border-color);">
+              <td style="padding:12px; font-size:11px; color:var(--text-gray);">${item.sku}</td>
+              <td style="padding:12px; font-weight:600;">${item.name}</td>
+              <td style="padding:12px; font-weight:600;">${item.current} units</td>
+              <td style="padding:12px;">${item.reorderLevel}</td>
+              <td style="padding:12px; text-align:center;">${item.dailyAvg}</td>
+              <td style="padding:12px;"><span class="status-badge" style="background:#f0f4ff; color:${statusColor};">${statusText}</span></td>
+              <td style="padding:12px;">
+                <button class="btn btn-secondary btn-small" onclick="app.createReorder('${item.name}', ${item.id})">Reorder</button>
+              </td>
+            </tr>
+          `;
+          tableBody.innerHTML += row;
+        });
+
+        document.getElementById('lowStockCount').textContent = lowStockCount;
+        document.getElementById('outOfStockCount').textContent = outOfStockCount;
+      },
+
+      filterInventory() {
+        this.loadInventory();
+      },
+
+      createReorder(productName, itemId) {
+        const qty = prompt(`Reorder quantity for ${productName}:`, '100');
+        if (!qty) return;
+        alert(`✓ Reorder created\n\nProduct: ${productName}\nQuantity: ${qty} units\nEstimated Delivery: 5-7 days`);
+      },
+
+      generateAnalytics() {
+        const range = document.getElementById('analyticsRange')?.value || '30';
+        // In a real app, this would recalculate metrics based on selected date range
+        alert(`✓ Analytics refreshed for last ${range} days`);
+      },
+
+      exportAnalytics() {
+        const range = document.getElementById('analyticsRange')?.value || '30';
+
+        let report = `KATARIYA COSMETICS - ANALYTICS REPORT\n`;
+        report += `Period: Last ${range} days (as of 28 Jun 2026)\n`;
+        report += `Generated: 28 Jun 2026, 11:00 AM\n\n`;
+
+        report += `KEY METRICS:\n`;
+        report += `Total Sales: ₹24,58,890\n`;
+        report += `Total Orders: 1,234\n`;
+        report += `Avg Order Value: ₹1,999\n`;
+        report += `Conversion Rate: 3.2%\n`;
+        report += `Repeat Orders: 23%\n\n`;
+
+        report += `CATEGORY BREAKDOWN:\n`;
+        report += `Necklace Sets: 45% (₹11,06,501)\n`;
+        report += `Earrings: 30% (₹7,37,667)\n`;
+        report += `Bangles: 15% (₹3,68,833)\n`;
+        report += `Cosmetics: 10% (₹2,45,889)\n\n`;
+
+        report += `TOP PRODUCTS:\n`;
+        report += `1. Premium AD Necklace Set - 234 sold - ₹3,03,666\n`;
+        report += `2. Gold Plated Bangles Set - 189 sold - ₹1,32,111\n`;
+        report += `3. Royal Jhumka Earrings - 156 sold - ₹93,444\n\n`;
+
+        report += `SALES TREND:\n`;
+        report += `Mon: ₹30,000 | Tue: ₹42,000 | Wed: ₹36,000 | Thu: ₹52,000 | Fri: ₹48,000 | Sat: ₹65,000 | Sun: ₹58,000`;
+
+        const blob = new Blob([report], { type: 'text/plain' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `analytics-report-${new Date().toISOString().split('T')[0]}.txt`;
+        a.click();
+        alert(`✓ Analytics report exported`);
+      },
+
+      loadPromotions() {
+        alert('✓ Promotions page loaded\n\n📊 4 Active Campaigns:\n• WELCOME20: ₹100 discount\n• FESTIVE50: ₹50 discount\n• SAVE200: ₹200 discount\n• MONSOON25: 25% off\n\nPerformance: 924 total redemptions, 91.2% avg rate');
+      },
+
+      loadUsers() {
+        alert('✓ Users page loaded\n\n👥 Staff Members:\n• Admin User (admin@katariya.com) - Admin\n• Operations Manager (ops@katariya.com) - Manager\n• Support Staff (support@katariya.com) - Staff\n\n✓ All 3 users active');
+      },
+
+      loadSettings() {
+        alert('✓ Settings page loaded\n\n⚙️ Configuration:\n• Delivery Charge: ₹60\n• Free Shipping: ₹1000+\n• Delivery Days: 5-7\n• Tax Rate: 18% GST\n• Business Hours: 10 AM - 6 PM\n\n✓ All settings configured');
+      }
+    };
+
+    // Initialize
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('.modal-close')) {
+        app.closeModal();
+      }
+    });
+
+    // Close modal on background click
+    document.getElementById('modal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('modal')) {
+        app.closeModal();
+      }
+    });
+  </script>
+
+</body>
+</html>
